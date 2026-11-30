@@ -1,0 +1,31 @@
+# See README.md of the huawei-g620s-mainline repository.
+# WCNSS_qcom_wlan_nv.bin is not downloaded: copy it from the stock system image,
+# /system/etc/wifi/WCNSS_hw_wlan_nv_g620s_l01_vb.bin (all G620S variants ship
+# the same file, SHA-256 a673f781...de2491).
+maintainer=""
+pkgname=firmware-huawei-g620s
+pkgver=1
+pkgrel=0
+pkgdesc="Firmware for Huawei Ascend G620S"
+url="https://postmarketos.org"
+subpackages="$pkgname-wcnss-nv:wcnss_nv"
+arch="aarch64"
+license="proprietary"
+options="!check !strip !archcheck !tracedeps pmb:cross-native"
+source="WCNSS_qcom_wlan_nv.bin"
+builddir="$srcdir"
+
+_fwdir="/lib/firmware/postmarketos"
+
+package() {
+	# parent package is empty
+	mkdir -p "$pkgdir"
+}
+
+wcnss_nv() {
+	pkgdesc="Huawei Ascend G620S WiFi/BT firmware configuration"
+	install -Dm644 "$srcdir"/WCNSS_qcom_wlan_nv.bin -t "$subpkgdir/$_fwdir"/wlan/prima
+}
+sha512sums="
+170a7aee2986fd641191c60140ba093dc977764a28f3790dfb0187dab7a5135943701fb8f1d100ae57f7ad513257cd9706b051c6f4fe649a62a0ce51cd4cfe43  WCNSS_qcom_wlan_nv.bin
+"

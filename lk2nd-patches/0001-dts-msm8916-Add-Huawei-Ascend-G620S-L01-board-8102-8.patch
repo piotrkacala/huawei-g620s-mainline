@@ -1,0 +1,52 @@
+From ca68c88ca65e8e2c1ebd2dc0e517c112ecb0c220 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Piotr=20Kaca=C5=82a?=
+ <15027357+piotrkacala@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 18:28:11 +0100
+Subject: [PATCH 1/2] dts: msm8916: Add Huawei Ascend G620S-L01 (board
+ 8102/8104)
+
+Assisted-by: Claude Code / Opus 5.5
+---
+ .../dts/msm8916/msm8916-huawei-g620s-l01.dts    | 17 +++++++++++++++++
+ lk2nd/device/dts/msm8916/rules.mk               |  1 +
+ 2 files changed, 18 insertions(+)
+ create mode 100644 lk2nd/device/dts/msm8916/msm8916-huawei-g620s-l01.dts
+
+diff --git a/lk2nd/device/dts/msm8916/msm8916-huawei-g620s-l01.dts b/lk2nd/device/dts/msm8916/msm8916-huawei-g620s-l01.dts
+new file mode 100644
+index 00000000..d14e9dce
+--- /dev/null
++++ b/lk2nd/device/dts/msm8916/msm8916-huawei-g620s-l01.dts
+@@ -0,0 +1,17 @@
++// SPDX-License-Identifier: BSD-3-Clause
++
++#include <skeleton64.dtsi>
++#include <lk2nd.dtsi>
++
++/ {
++	qcom,msm-id = <QCOM_ID_MSM8916 0>;
++	/* 8102 = hardware revision VA, 8104 = VB (from the stock QCDT) */
++	qcom,board-id = <8102 4>, <8104 4>;
++};
++
++&lk2nd {
++	model = "Huawei Ascend G620S-L01";
++	compatible = "huawei,g620s-l01", "huawei,g620s";
++
++	lk2nd,dtb-files = "msm8916-huawei-g620s";
++};
+diff --git a/lk2nd/device/dts/msm8916/rules.mk b/lk2nd/device/dts/msm8916/rules.mk
+index ae38e9e4..cb79b760 100644
+--- a/lk2nd/device/dts/msm8916/rules.mk
++++ b/lk2nd/device/dts/msm8916/rules.mk
+@@ -15,6 +15,7 @@ QCDTBS += \
+ 	$(LOCAL_DIR)/msm8916-asus-z00e.dtb \
+ 	$(LOCAL_DIR)/msm8916-asus-z00l.dtb \
+ 	$(LOCAL_DIR)/msm8916-ee-harrier-mini.dtb \
++	$(LOCAL_DIR)/msm8916-huawei-g620s-l01.dtb \
+ 	$(LOCAL_DIR)/msm8916-huawei-g7-l01.dtb \
+ 	$(LOCAL_DIR)/msm8916-huawei-hwt1a21l.dtb \
+ 	$(LOCAL_DIR)/msm8916-huawei-y635-l01.dtb \
+-- 
+2.43.0
+

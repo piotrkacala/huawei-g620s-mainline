@@ -1,0 +1,45 @@
+diff --git a/device/testing/linux-postmarketos-qcom-msm8916/APKBUILD b/device/testing/linux-postmarketos-qcom-msm8916/APKBUILD
+index dd39c46685..2797d9278d 100644
+--- a/device/testing/linux-postmarketos-qcom-msm8916/APKBUILD
++++ b/device/testing/linux-postmarketos-qcom-msm8916/APKBUILD
+@@ -6,7 +6,7 @@ pkgver=6.12.1
+ # When making kernel config changes please also submit a PR to
+ # https://github.com/msm8916-mainline/linux/blob/master/kernel/configs/pmos.config
+ # since the kernel config is regenerated on upgrades and all changes will be lost!
+-pkgrel=7
++pkgrel=11
+ pkgdesc="Mainline kernel fork for Qualcomm MSM8909/MSM8916/MSM8939 devices"
+ arch="aarch64 armv7"
+ url="https://github.com/msm8916-mainline/linux"
+@@ -50,6 +50,8 @@ source="
+ 	config-$_flavor.aarch64
+ 	config-$_flavor.armv7
+ 	0001-kbuild-Add-fno-builtin-wcslen.patch
++	0001-arm64-dts-qcom-msm8916-Add-Huawei-Ascend-G620S.patch
++	0002-drm-panel-Add-Huawei-G620S-BOE-NT35521-5-panel.patch
+ "
+ builddir="$srcdir/linux-${_tag#v}"
+ 
+@@ -100,7 +102,9 @@ package() {
+ 
+ sha512sums="
+ e46fecfdab77f26c5127ddfd057d31bdf441da7fbf233cd574b396e762ea8992af65f577c595bab6761d1d339016733eb3ab652bf3a221e8b1f6bad4aa6adef5  linux-postmarketos-qcom-msm8916-v6.12.1-msm8916.tar.gz
+-67b6141ad2d3634177194a1ae58f08566a9dd33936c9a5d429bad785320c7b9bf1c676ba1cedf438d235413195fb15236867ccfc3310cf5a77a4bce4781fb8e4  config-postmarketos-qcom-msm8916.aarch64
++51c548aea05b1211d9d560b54562f69d418c687d651ea858ca0b892ecd69e60595617b507e3641a283662027eea756f9955cf5f414f6a6839ce32121f90a9ba3  config-postmarketos-qcom-msm8916.aarch64
+ e214ff15285f90e1978c68a1872371b7b44db0f65afd347eeb87ba0a237ee6fa46d2280c72efa2ccf6d055e0d4ddb9cb5e00242c5bb44955a13e3c6db6b53d95  config-postmarketos-qcom-msm8916.armv7
+ 2a5c20bd9da57e42767fa70eb1aa27623e4013b5dadc3f35508e1497fb4bfd53d8775c372eea8c4d95bd12eff43f23c7a4acfb219313dcb7915643804fc73cb2  0001-kbuild-Add-fno-builtin-wcslen.patch
++6fde05902c033d209752973ee25c6593ce6516ad3d49392cf012df9543abda7b95a91f5ede7e74c8a316dc8f3226881bf3a4769415ece6a554f5e52751477c63  0001-arm64-dts-qcom-msm8916-Add-Huawei-Ascend-G620S.patch
++a5d6b34e1411e2be0df05ac00eea66d7ace8aa3355952d6788752896d2afa835d0e93ae39d1c5572a3214ecba250c0dfe8b711b380696c55996f8ca1d967b61f  0002-drm-panel-Add-Huawei-G620S-BOE-NT35521-5-panel.patch
+ "
+diff --git a/device/testing/linux-postmarketos-qcom-msm8916/config-postmarketos-qcom-msm8916.aarch64 b/device/testing/linux-postmarketos-qcom-msm8916/config-postmarketos-qcom-msm8916.aarch64
+index 78cc439def..04cb18da33 100644
+--- a/device/testing/linux-postmarketos-qcom-msm8916/config-postmarketos-qcom-msm8916.aarch64
++++ b/device/testing/linux-postmarketos-qcom-msm8916/config-postmarketos-qcom-msm8916.aarch64
+@@ -3880,6 +3880,7 @@ CONFIG_DRM_PANEL_ALCATEL_IDOL3_R63315=m
+ CONFIG_DRM_PANEL_ASUS_Z00L_OTM1284A=m
+ CONFIG_DRM_PANEL_ASUS_Z010D_R69339=m
+ CONFIG_DRM_PANEL_GPLUS_FL8005A_HX8394D=m
++CONFIG_DRM_PANEL_HUAWEI_BOE_NT35521_5=m
+ CONFIG_DRM_PANEL_HUAWEI_BOE_OTM8019A=m
+ CONFIG_DRM_PANEL_HUAWEI_KIWI_CMI_NT35532=m
+ CONFIG_DRM_PANEL_HUAWEI_KIWI_TIANMA_NT35596=m

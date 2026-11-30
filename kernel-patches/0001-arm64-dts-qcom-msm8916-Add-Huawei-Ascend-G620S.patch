@@ -1,0 +1,509 @@
+--- a/arch/arm64/boot/dts/qcom/Makefile	2026-11-29 19:16:17.032597894 +0100
++++ b/arch/arm64/boot/dts/qcom/Makefile	2026-11-29 19:16:17.037178327 +0100
+@@ -35,6 +35,7 @@
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-asus-z00l.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-asus-z010d.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-gplus-fl8005a.dtb
++dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-huawei-g620s.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-huawei-g7.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-huawei-y635.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-lg-c50.dtb
+--- /dev/null	2026-11-29 08:28:44.761833940 +0100
++++ b/arch/arm64/boot/dts/qcom/msm8916-huawei-g620s.dts	2026-11-29 21:21:04.763922528 +0100
+@@ -0,0 +1,496 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Based on msm8916-huawei-g7.dts, Copyright (C) 2021 Stephan Gerhold.
++ * Differences were checked against the stock device tree of a G620S-L01 (board 8104).
++ */
++
++/dts-v1/;
++
++#include "msm8916-pm8916.dtsi"
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/input/input.h>
++#include <dt-bindings/interrupt-controller/irq.h>
++#include <dt-bindings/leds/common.h>
++#include <dt-bindings/sound/apq8016-lpass.h>
++
++/*
++ * Note: The original firmware from Huawei can only boot 32-bit kernels.
++ * To boot this device tree using arm64 it is necessary to flash 64-bit TZ/HYP
++ * firmware (e.g. taken from the DragonBoard 410c). The stock bootloader also
++ * refuses unsigned images, so lk1st is bundled into qhypstub in "hyp".
++ */
++
++/ {
++	model = "Huawei Ascend G620S";
++	compatible = "huawei,g620s", "qcom,msm8916";
++	chassis-type = "handset";
++
++	aliases {
++		mmc0 = &sdhc_1; /* eMMC */
++		mmc1 = &sdhc_2; /* SD card */
++		serial0 = &blsp_uart2;
++	};
++
++	/*
++	 * HB3742A0EBC, 2000 mAh, 4.35 V. The stock device tree has three cell
++	 * profiles told apart by the battery ID resistor; the OCV table is the
++	 * 25 C column of the ATL one (10 kOhm).
++	 */
++	battery: battery {
++		compatible = "simple-battery";
++		voltage-min-design-microvolt = <3400000>;
++		voltage-max-design-microvolt = <4350000>;
++		energy-full-design-microwatt-hours = <7600000>;
++		charge-full-design-microamp-hours = <2000000>;
++
++		ocv-capacity-celsius = <25>;
++		ocv-capacity-table-0 = <4334000 100>, <4272000 95>, <4214000 90>, <4159000 85>,
++			<4106000 80>, <4057000 75>, <4011000 70>, <3966000 65>, <3916000 60>,
++			<3870000 55>, <3841000 50>, <3818000 45>, <3798000 40>, <3782000 35>,
++			<3767000 30>, <3752000 25>, <3731000 20>, <3708000 16>, <3685000 13>,
++			<3679000 11>, <3677000 10>, <3675000 9>, <3672000 8>, <3668000 7>,
++			<3659000 6>, <3634000 5>, <3589000 4>, <3524000 3>, <3435000 2>,
++			<3294000 1>, <3000000 0>;
++	};
++
++	chosen {
++		stdout-path = "serial0";
++	};
++
++	gpio-keys {
++		compatible = "gpio-keys";
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&gpio_keys_default>;
++
++		label = "GPIO Buttons";
++
++		button-volume-up {
++			label = "Volume Up";
++			gpios = <&tlmm 107 GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_VOLUMEUP>;
++		};
++	};
++
++	leds {
++		compatible = "gpio-leds";
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&gpio_leds_default>;
++
++		led-0 {
++			gpios = <&tlmm 8 GPIO_ACTIVE_HIGH>;
++			color = <LED_COLOR_ID_RED>;
++			default-state = "off";
++			function = LED_FUNCTION_INDICATOR;
++		};
++
++		led-1 {
++			gpios = <&tlmm 9 GPIO_ACTIVE_HIGH>;
++			color = <LED_COLOR_ID_GREEN>;
++			default-state = "off";
++			function = LED_FUNCTION_INDICATOR;
++		};
++
++		led-2 {
++			gpios = <&tlmm 10 GPIO_ACTIVE_HIGH>;
++			color = <LED_COLOR_ID_BLUE>;
++			default-state = "off";
++			function = LED_FUNCTION_INDICATOR;
++		};
++	};
++};
++
++&blsp_i2c2 {
++	status = "okay";
++
++	magnetometer@c {
++		compatible = "asahi-kasei,ak09911";
++		reg = <0x0c>;
++
++		vdd-supply = <&pm8916_l17>;
++		vid-supply = <&pm8916_l6>;
++
++		reset-gpios = <&tlmm 36 GPIO_ACTIVE_LOW>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&mag_reset_default>;
++	};
++
++	accelerometer@1e {
++		compatible = "kionix,kx023-1025";
++		reg = <0x1e>;
++
++		interrupt-parent = <&tlmm>;
++		interrupts = <115 IRQ_TYPE_EDGE_RISING>;
++
++		vdd-supply = <&pm8916_l17>;
++		vddio-supply = <&pm8916_l6>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&accel_irq_default>;
++
++		/*
++		 * Checked on the G620S (flat face up, upright, on its left side) in
++		 * the convention iio-sensor-proxy uses: the gravity vector, so an
++		 * upright phone reads y = -1 g.
++		 */
++		mount-matrix = "1", "0", "0",
++				"0", "1", "0",
++				"0", "0", "-1";
++	};
++
++	proximity@39 {
++		compatible = "avago,apds9930";
++		reg = <0x39>;
++
++		interrupt-parent = <&tlmm>;
++		interrupts = <113 IRQ_TYPE_EDGE_FALLING>;
++
++		vdd-supply = <&pm8916_l17>;
++		vddio-supply = <&pm8916_l6>;
++
++		led-max-microamp = <100000>;
++		amstaos,proximity-diodes = <1>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&prox_irq_default>;
++	};
++
++	regulator@3e {
++		compatible = "ti,tps65132";
++		reg = <0x3e>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&reg_lcd_en_default>;
++
++		reg_lcd_pos: outp {
++			regulator-name = "outp";
++			regulator-min-microvolt = <5400000>;
++			regulator-max-microvolt = <5400000>;
++			enable-gpios = <&tlmm 97 GPIO_ACTIVE_HIGH>;
++			regulator-active-discharge = <1>;
++		};
++
++		reg_lcd_neg: outn {
++			regulator-name = "outn";
++			regulator-min-microvolt = <5400000>;
++			regulator-max-microvolt = <5400000>;
++			enable-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>;
++			regulator-active-discharge = <1>;
++		};
++	};
++};
++
++&blsp_i2c5 {
++	status = "okay";
++
++	rmi4@70 {
++		compatible = "syna,rmi4-i2c";
++		reg = <0x70>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		interrupt-parent = <&tlmm>;
++		interrupts = <13 IRQ_TYPE_EDGE_FALLING>;
++
++		vdd-supply = <&pm8916_l17>;
++		vio-supply = <&pm8916_l16>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&ts_irq_default>;
++
++		syna,startup-delay-ms = <100>;
++
++		rmi4-f01@1 {
++			reg = <0x1>;
++			syna,nosleep-mode = <1>; /* Allow sleeping */
++		};
++
++		rmi4-f11@11 {
++			reg = <0x11>;
++			syna,sensor-type = <1>; /* Touchscreen */
++			/*
++			 * The sensor reports y up to 1900; the display ends at 1756
++			 * (stock display-coords), the rest covers the capacitive keys.
++			 */
++			syna,clip-y-high = <1756>;
++		};
++	};
++};
++
++&blsp_uart2 {
++	status = "okay";
++};
++
++&gpu {
++	status = "okay";
++};
++
++&lpass {
++	status = "okay";
++};
++
++&lpass_codec {
++	status = "okay";
++};
++
++&mdss {
++	status = "okay";
++};
++
++&mdss_dsi0 {
++	pinctrl-names = "default", "sleep";
++	pinctrl-0 = <&mdss_active>;
++	pinctrl-1 = <&mdss_suspend>;
++
++	panel@0 {
++		/* lk2nd replaces this with the compatible of the detected panel */
++		compatible = "huawei,g620s-panel";
++		reg = <0>;
++
++		vsp-supply = <&reg_lcd_pos>;
++		vsn-supply = <&reg_lcd_neg>;
++		reset-gpios = <&tlmm 25 GPIO_ACTIVE_LOW>;
++
++		port {
++			panel_in: endpoint {
++				remote-endpoint = <&mdss_dsi0_out>;
++			};
++		};
++	};
++};
++
++&mdss_dsi0_out {
++	data-lanes = <0 1 2 3>;
++	remote-endpoint = <&panel_in>;
++};
++
++&mdss_dsi0_phy {
++	qcom,dsi-phy-regulator-ldo-mode;
++};
++
++&pm8916_bms {
++	monitored-battery = <&battery>;
++	power-supplies = <&pm8916_charger>;
++	status = "okay";
++};
++
++/*
++ * Stock limits are 4.38 V and 1.44 A. Charge more gently, as other MSM8916
++ * ports do: the cell is from 2014 or 2015 and Linux does no thermal
++ * mitigation here.
++ */
++&pm8916_charger {
++	qcom,fast-charge-safe-current = <700000>;
++	qcom,fast-charge-safe-voltage = <4300000>;
++
++	monitored-battery = <&battery>;
++	status = "okay";
++};
++
++&pm8916_codec {
++	status = "okay";
++	qcom,micbias-lvl = <2800>;
++	qcom,mbhc-vthreshold-low = <75 150 237 450 500>;
++	qcom,mbhc-vthreshold-high = <75 150 237 450 500>;
++	qcom,hphl-jack-type-normally-open;
++};
++
++&pm8916_l8 {
++	regulator-min-microvolt = <2950000>;
++	regulator-max-microvolt = <2950000>;
++};
++
++&pm8916_resin {
++	status = "okay";
++	linux,code = <KEY_VOLUMEDOWN>;
++};
++
++&pm8916_rpm_regulators {
++	pm8916_l16: l16 {
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++	};
++
++	pm8916_l17: l17 {
++		regulator-min-microvolt = <2850000>;
++		regulator-max-microvolt = <2850000>;
++	};
++};
++
++/* Battery ID resistor (68 kOhm pull-up to 1.8 V), read as in the stock device tree */
++&pm8916_vadc {
++	channel@31 {
++		reg = <VADC_LR_MUX2_BAT_ID>;
++		qcom,hw-settle-time = <200>;
++		qcom,ratiometric;
++		label = "batt_id";
++	};
++};
++
++&pm8916_vib {
++	status = "okay";
++};
++
++&sdhc_1 {
++	status = "okay";
++};
++
++&sdhc_2 {
++	status = "okay";
++
++	pinctrl-names = "default", "sleep";
++	pinctrl-0 = <&sdc2_default &sdc2_cd_default>;
++	pinctrl-1 = <&sdc2_sleep &sdc2_cd_default>;
++
++	/* From the stock device tree; on the G7 the same entry was wrong (gpio56 worked) */
++	cd-gpios = <&tlmm 38 GPIO_ACTIVE_LOW>;
++};
++
++&sound {
++	status = "okay";
++
++	model = "msm8916";
++	audio-routing =
++		"AMIC1", "MIC BIAS External1",
++		"AMIC2", "MIC BIAS External2",
++		"AMIC3", "MIC BIAS External1";
++
++	pinctrl-names = "default", "sleep";
++	pinctrl-0 = <&cdc_pdm_default>;
++	pinctrl-1 = <&cdc_pdm_sleep>;
++
++	primary-dai-link {
++		link-name = "WCD";
++		cpu {
++			sound-dai = <&lpass MI2S_PRIMARY>;
++		};
++		codec {
++			sound-dai = <&lpass_codec 0>, <&pm8916_codec 0>;
++		};
++	};
++
++	tertiary-dai-link {
++		link-name = "WCD-Capture";
++		cpu {
++			sound-dai = <&lpass MI2S_TERTIARY>;
++		};
++		codec {
++			sound-dai = <&lpass_codec 1>, <&pm8916_codec 1>;
++		};
++	};
++};
++
++/* No USB ID pin: the stock device tree runs USB in peripheral mode only */
++&usb {
++	status = "okay";
++	dr_mode = "peripheral";
++	extcon = <&pm8916_charger>;
++};
++
++&usb_hs_phy {
++	extcon = <&pm8916_charger>;
++};
++
++&venus {
++	status = "okay";
++};
++
++&venus_mem {
++	status = "okay";
++};
++
++&wcnss {
++	status = "okay";
++};
++
++&wcnss_iris {
++	compatible = "qcom,wcn3620";
++};
++
++&wcnss_mem {
++	status = "okay";
++};
++
++&tlmm {
++	accel_irq_default: accel-irq-default-state {
++		pins = "gpio115";
++		function = "gpio";
++
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	gpio_keys_default: gpio-keys-default-state {
++		pins = "gpio107";
++		function = "gpio";
++
++		drive-strength = <2>;
++		bias-pull-up;
++	};
++
++	gpio_leds_default: gpio-leds-default-state {
++		pins = "gpio8", "gpio9", "gpio10";
++		function = "gpio";
++
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	mag_reset_default: mag-reset-default-state {
++		pins = "gpio36";
++		function = "gpio";
++
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	mdss_active: mdss-active-state {
++		pins = "gpio25";
++		function = "gpio";
++
++		drive-strength = <8>;
++		bias-disable;
++	};
++
++	mdss_suspend: mdss-suspend-state {
++		pins = "gpio25";
++		function = "gpio";
++
++		drive-strength = <2>;
++		bias-pull-down;
++	};
++
++	prox_irq_default: prox-irq-default-state {
++		pins = "gpio113";
++		function = "gpio";
++
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	reg_lcd_en_default: reg-lcd-en-default-state {
++		pins = "gpio32", "gpio97";
++		function = "gpio";
++
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	sdc2_cd_default: sdc2-cd-default-state {
++		pins = "gpio38";
++		function = "gpio";
++
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	ts_irq_default: ts-irq-default-state {
++		pins = "gpio13";
++		function = "gpio";
++
++		drive-strength = <2>;
++		bias-disable;
++	};
++};

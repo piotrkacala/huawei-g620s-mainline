@@ -1,0 +1,37 @@
+# Reference: <https://postmarketos.org/devicepkg>
+# Port based on device-huawei-g7. Needs lk1st bundled into qhypstub and the
+# DragonBoard 410c tz; see README.md of the huawei-g620s-mainline repository.
+maintainer=""
+pkgname=device-huawei-g620s
+pkgdesc="Huawei Ascend G620S"
+pkgver=1
+pkgrel=1
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="postmarketos-base mkbootimg soc-qcom-msm8916 linux-postmarketos-qcom-msm8916"
+makedepends="devicepkg-dev"
+source="deviceinfo kernel-cmdline.conf modules-initfs"
+subpackages="$pkgname-nonfree-firmware:nonfree_firmware"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+}
+
+nonfree_firmware() {
+	pkgdesc="GPU/WiFi/BT/Video firmware"
+	depends="firmware-qcom-adreno-a300
+		 firmware-qcom-msm8916-wcnss firmware-huawei-g620s-wcnss-nv
+		 firmware-qcom-msm8916-venus"
+	mkdir "$subpkgdir"
+}
+sha512sums="
+23940146bcd6c59b1eb114985cd1e5762a6c36976ffc2377d64cd76059866754b7b92cb39a9158fe396c270893852240a8c5ff1caf6822208be0587595df6ffd  deviceinfo
+37e1e5f8839b624ab3eb850a24ed4daeb61a651257a1fb593f49cb869323e5d1b339c831a18eb26a9d7bd0a618ea9eb2bb9bf3882133af5f2606a878e6d39c67  kernel-cmdline.conf
+7fcfcea131bb1894a1f756e7c36dc08fe33b5246c6b285bb664c8bc5c4361baba0d975fe3d39bc6fbc900bab48038da72936e5b51806bd878049315c7f7366a9  modules-initfs
+"
